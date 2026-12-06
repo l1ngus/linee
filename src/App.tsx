@@ -13,7 +13,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('menu')
   const [draft, setDraft] = useState<PresetDraft | null>(null)
   const [playing, setPlaying] = useState<MarqueePreset | null>(null)
-  const [keyboardViewportHeight, setKeyboardViewportHeight] = useState<number | null>(null)
+  const [keyboardInset, setKeyboardInset] = useState<number | null>(null)
 
   useEffect(() => {
     const viewport = window.visualViewport
@@ -30,18 +30,27 @@ export default function App() {
 
     function updateViewport() {
       const focusedElement = document.activeElement
-      if (viewport && isTextEntry(focusedElement)) {
-        setKeyboardViewportHeight(Math.round(viewport.height))
+      if (
+        viewport != null
+        && isTextEntry(focusedElement)
+        && viewport.height < window.innerHeight - 120
+      ) {
+        const inset = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+        setKeyboardInset(inset)
       } else {
-        setKeyboardViewportHeight(null)
+        setKeyboardInset(null)
       }
       resetWindowScroll()
     }
 
     function handleFocusOut(event: FocusEvent) {
       if (!isTextEntry(event.target)) return
-      setKeyboardViewportHeight(null)
+      setKeyboardInset(null)
       resetWindowScroll()
+      requestAnimationFrame(() => {
+        setKeyboardInset(null)
+        window.scrollTo(0, 0)
+      })
     }
 
     function handleScroll() {
@@ -65,6 +74,12 @@ export default function App() {
       document.removeEventListener('focusout', handleFocusOut)
     }
   }, [])
+
+  useEffect(() => {
+    setKeyboardInset(null)
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    window.scrollTo(0, 0)
+  }, [screen])
 
   function updatePresets(next: MarqueePreset[]) {
     writePresets(next)
@@ -114,12 +129,12 @@ export default function App() {
     setScreen('playback')
   }
 
-  const appShellStyle = keyboardViewportHeight === null
+  const appShellStyle = keyboardInset === null
     ? undefined
-    : ({ '--keyboard-viewport-height': `${keyboardViewportHeight}px` } as CSSProperties)
+    : ({ '--keyboard-inset': `${keyboardInset}px` } as CSSProperties)
 
   return (
-    <div className={`app-shell${keyboardViewportHeight === null ? '' : ' is-keyboard-open'}`} style={appShellStyle}>
+    <div className={`app-shell${keyboardInset === null ? '' : ' is-keyboard-open'}`} style={appShellStyle}>
       {screen === 'playback' && playing ? (
         <Playback preset={playing} onExit={() => setScreen('menu')} />
       ) : screen === 'editor' && draft ? (

@@ -47,7 +47,7 @@ function ColorField({
   return (
     <fieldset className="setting-group color-field">
       <legend>{label}</legend>
-      <div className="swatch-row">
+      <div className="swatch-grid">
         {swatches.map((color) => (
           <button
             className={`color-swatch${value.toLowerCase() === color.toLowerCase() ? ' is-selected' : ''}`}
@@ -256,32 +256,62 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
         </fieldset>
       </div>
 
-      <footer className="editor-footer">
+      <footer
+        className="w-full shrink-0 border-t border-[#242424] bg-[#000000] px-4 pt-3"
+        style={{ paddingBottom: 'max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px))' }}
+      >
         {confirmDelete ? (
-          <div className="delete-confirm" role="group" aria-label="Подтверждение удаления">
-            <span>Удалить этот пресет?</span>
-            <div>
-              <button className="button button-secondary" onClick={() => setConfirmDelete(false)}>Оставить</button>
-              <button className="button button-danger" onClick={onDelete}>Удалить</button>
+          <div className="flex min-w-0 w-full items-center gap-2" role="group" aria-label="Подтверждение удаления">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#e5e5e5]">
+              Удалить пресет?
+            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[#262626] bg-[#141414] px-3.5 text-sm font-medium text-[#e5e5e5] active:bg-[#1f1f1f]"
+                onClick={() => setConfirmDelete(false)}
+              >
+                Оставить
+              </button>
+              <button
+                type="button"
+                className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-[#2a1616] bg-[#141414] px-3.5 text-sm font-semibold text-[#ef4444] active:bg-[#221111]"
+                onClick={onDelete}
+              >
+                Удалить
+              </button>
             </div>
           </div>
         ) : (
-          <>
-            <div className="editor-actions">
-              <button
-                className="button button-primary save-button"
-                onClick={() => onSave({ ...draft, text: previewText })}
-                disabled={!canSave}
-              >
-                Сохранить
-                <Icon name="arrow" />
-              </button>
-              <button className="button button-secondary cancel-button" onClick={onCancel}>Отмена</button>
-            </div>
+          <div className="flex w-full min-w-0 items-center gap-2">
             {draft.id && (
-              <button className="delete-button" onClick={() => setConfirmDelete(true)}>Удалить пресет</button>
+              <button
+                type="button"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#2a1616] bg-[#141414] text-[#ef4444] active:bg-[#221111]"
+                aria-label="Удалить пресет"
+                onClick={() => setConfirmDelete(true)}
+              >
+                <Icon name="trash" width={18} height={18} />
+              </button>
             )}
-          </>
+            <button
+              type="button"
+              className={`inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#262626] bg-[#141414] px-3.5 text-sm font-medium text-[#e5e5e5] active:bg-[#1f1f1f] ${draft.id ? 'shrink-0' : 'flex-1'}`}
+              onClick={onCancel}
+            >
+              <Icon name="close" width={16} height={16} />
+              <span>Отмена</span>
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#f5f5f5] px-4 text-sm font-semibold text-[#0a0a0a] active:bg-[#d4d4d4] disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={() => onSave({ ...draft, text: previewText })}
+              disabled={!canSave}
+            >
+              <Icon name="check" width={16} height={16} />
+              <span>Сохранить</span>
+            </button>
+          </div>
         )}
       </footer>
     </main>

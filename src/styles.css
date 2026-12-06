@@ -66,8 +66,6 @@ body {
   position: fixed;
   z-index: 0;
   inset: 0;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
   background-color: #000000;
@@ -75,23 +73,24 @@ body {
 }
 
 .app-shell.is-keyboard-open {
-  inset-block-end: auto;
-  height: var(--keyboard-viewport-height);
+  bottom: var(--keyboard-inset, 0px);
 }
 
-button,
-input,
-textarea {
-  font: inherit;
-}
+@layer base {
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
 
-input,
-textarea {
-  font-size: 16px;
-}
+  input,
+  textarea {
+    font-size: 16px;
+  }
 
-button {
-  color: inherit;
+  button {
+    color: inherit;
+  }
 }
 
 button:focus-visible,
@@ -108,7 +107,6 @@ input:focus-visible {
   display: flex;
   width: 100%;
   max-width: 480px;
-  height: 100%;
   flex-direction: column;
   margin-inline: auto;
   overflow: hidden;
@@ -117,7 +115,7 @@ input:focus-visible {
 }
 
 .menu-shell {
-  padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top)) 0 0;
 }
 
 .menu-list {
@@ -133,7 +131,7 @@ input:focus-visible {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   scrollbar-width: none;
-  padding: 2px 0 18px;
+  padding: 2px max(18px, env(safe-area-inset-right)) 18px max(18px, env(safe-area-inset-left));
   scroll-padding-bottom: 18px;
 }
 
@@ -246,7 +244,7 @@ input:focus-visible {
 
 .menu-footer {
   flex: 0 0 auto;
-  padding: 10px 0 max(16px, env(safe-area-inset-bottom));
+  padding: 10px max(18px, env(safe-area-inset-right)) max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)) max(18px, env(safe-area-inset-left));
   background: var(--background);
 }
 
@@ -322,7 +320,7 @@ input:focus-visible {
 }
 
 .editor-shell {
-  padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+  padding: max(16px, env(safe-area-inset-top)) 0 0;
 }
 
 .editor-content {
@@ -338,7 +336,7 @@ input:focus-visible {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   scrollbar-width: none;
-  padding: 2px 0 15px;
+  padding: 2px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
 }
 
 .editor-preview {
@@ -416,23 +414,23 @@ input:focus-visible {
   outline-offset: 1px;
 }
 
-.swatch-row {
-  display: flex;
+.swatch-grid {
+  display: grid;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-  min-height: 44px;
-  flex-wrap: wrap;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: center;
-  justify-content: flex-start;
   gap: 8px;
 }
 
 .color-swatch {
   position: relative;
   display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
+  width: 100%;
+  max-width: 42px;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
   place-items: center;
   padding: 0;
   border: 1px solid var(--input);
@@ -464,10 +462,13 @@ input:focus-visible {
 }
 
 .custom-plus {
-  color: var(--secondary);
+  position: relative;
+  z-index: 1;
+  color: var(--foreground);
   font-size: 23px;
   font-weight: 500;
   line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.8);
   pointer-events: none;
 }
 
@@ -640,79 +641,6 @@ input:focus-visible {
 .speed-input:focus-visible {
   border-color: #525252;
   outline: none;
-}
-
-.editor-footer {
-  flex: 0 0 auto;
-  padding: 8px 0 max(16px, env(safe-area-inset-bottom));
-  background: var(--background);
-}
-
-.editor-actions {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: 9px;
-}
-
-.save-button {
-  justify-content: space-between;
-  padding-inline: 17px;
-}
-
-.cancel-button {
-  color: var(--secondary-foreground);
-}
-
-.delete-button {
-  display: block;
-  min-height: 44px;
-  margin: 5px auto -4px;
-  padding: 0 16px;
-  border: 1px solid #2a1616;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--destructive);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.delete-confirm {
-  display: grid;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid #2a1616;
-  border-radius: 10px;
-  background: var(--popover);
-}
-
-.delete-confirm > span {
-  color: var(--popover-foreground);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.delete-confirm > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.delete-confirm .button {
-  min-height: 44px;
-  padding-inline: 10px;
-  font-size: 13px;
-}
-
-.button-danger {
-  border-color: #2a1616;
-  background: transparent;
-  color: var(--destructive);
-}
-
-.button-danger:active:not(:disabled) {
-  background: rgba(220, 38, 38, 0.08);
 }
 
 .playback-shell {
