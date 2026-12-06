@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { FONT_OPTIONS, type MarqueePreset } from '../types'
+import { sanitizeMarqueeText } from '../utils/sanitizeText'
 import { Icon } from './Icon'
 
 type Props = { preset: MarqueePreset; onExit: () => void }
@@ -10,6 +11,7 @@ type NavigatorWithWakeLock = Navigator & {
 }
 
 export function Playback({ preset, onExit }: Props) {
+  const marqueeText = sanitizeMarqueeText(preset.text)
   const [isPortrait, setIsPortrait] = useState(() => window.innerHeight > window.innerWidth)
   const [isPaused, setIsPaused] = useState(false)
   const [controlsVisible, setControlsVisible] = useState(true)
@@ -65,7 +67,7 @@ export function Playback({ preset, onExit }: Props) {
     observer.observe(viewport)
     observer.observe(first)
     return () => observer.disconnect()
-  }, [isPortrait, preset.text, preset.fontFamily, preset.fontSize])
+  }, [isPortrait, marqueeText, preset.fontFamily, preset.fontSize])
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -198,8 +200,8 @@ export function Playback({ preset, onExit }: Props) {
       <div className={`play-stage${isPortrait ? ' is-portrait' : ' is-landscape'}`}>
         <div className="marquee-viewport" ref={viewportRef}>
           <div className="marquee-track" ref={trackRef}>
-            <span className="marquee-copy" ref={firstCopyRef}>{preset.text}</span>
-            <span className="marquee-copy" ref={secondCopyRef} aria-hidden="true">{preset.text}</span>
+            <span className="marquee-copy" ref={firstCopyRef}>{marqueeText}</span>
+            <span className="marquee-copy" ref={secondCopyRef} aria-hidden="true">{marqueeText}</span>
           </div>
         </div>
       </div>

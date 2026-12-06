@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { FONT_OPTIONS, type MarqueePreset } from '../types'
+import { sanitizeMarqueeText } from '../utils/sanitizeText'
 import { Icon } from './Icon'
 
 type Props = {
@@ -16,12 +17,13 @@ export function MainMenu({ presets, onCreate, onEdit, onStart }: Props) {
         {presets.length === 0 ? (
           <div className="empty-state">
             <div className="empty-mark" aria-hidden="true"><span /><span /><span /></div>
-            <p>Здесь пока пусто</p>
-            <span>Создайте пресет для своей первой ленты</span>
+            <p>Нет пресетов</p>
+            <span>Создайте первый, чтобы запустить ленту</span>
           </div>
         ) : (
           presets.map((preset) => {
             const font = FONT_OPTIONS.find((item) => item.id === preset.fontFamily)!
+            const previewText = sanitizeMarqueeText(preset.text)
             const previewStyle = {
               '--preview-bg': preset.backgroundColor,
               '--preview-text': preset.textColor,
@@ -33,7 +35,7 @@ export function MainMenu({ presets, onCreate, onEdit, onStart }: Props) {
             return (
               <article className="preset-card" key={preset.id}>
                 <div className="preset-preview" style={previewStyle}>
-                  <span>{preset.text}</span>
+                  <span>{previewText}</span>
                 </div>
                 <div className="preset-actions">
                   <button className="button button-secondary" onClick={() => onEdit(preset)}>

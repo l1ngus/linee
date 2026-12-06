@@ -4,6 +4,7 @@ import { MainMenu } from './components/MainMenu'
 import { Playback } from './components/Playback'
 import { createDraft, makePresetId, readPresets, writePresets } from './presets'
 import type { MarqueePreset, PresetDraft } from './types'
+import { sanitizeMarqueeText } from './utils/sanitizeText'
 
 type Screen = 'menu' | 'editor' | 'playback'
 
@@ -29,12 +30,13 @@ export default function App() {
   }
 
   function saveDraft(nextDraft: PresetDraft) {
-    if (!nextDraft.text.trim()) return
+    const text = sanitizeMarqueeText(nextDraft.text)
+    if (!text) return
 
     const preset: MarqueePreset = {
       ...nextDraft,
       id: nextDraft.id ?? makePresetId(),
-      text: nextDraft.text.trim(),
+      text,
     }
     const next = nextDraft.id
       ? presets.map((item) => (item.id === preset.id ? preset : item))
@@ -56,7 +58,7 @@ export default function App() {
   }
 
   function startPlayback(preset: MarqueePreset) {
-    setPlaying({ ...preset })
+    setPlaying({ ...preset, text: sanitizeMarqueeText(preset.text) })
     setScreen('playback')
   }
 

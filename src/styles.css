@@ -658,8 +658,8 @@ input:focus-visible {
 }
 
 .marquee-copy {
-  display: block;
-  flex: 0 0 auto;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .play-controls {

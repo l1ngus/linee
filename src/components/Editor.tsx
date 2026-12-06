@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { DEFAULT_DRAFT, FONT_OPTIONS, type FontId, type PresetDraft } from '../types'
+import { sanitizeLiveInput, sanitizeMarqueeText } from '../utils/sanitizeText'
 import { Icon } from './Icon'
 
 type Props = {
@@ -71,9 +72,14 @@ function ColorField({
 }
 
 export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
-  const [draft, setDraft] = useState<PresetDraft>({ ...DEFAULT_DRAFT, ...initialDraft })
+  const [draft, setDraft] = useState<PresetDraft>({
+    ...DEFAULT_DRAFT,
+    ...initialDraft,
+    text: sanitizeLiveInput(initialDraft.text),
+  })
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const canSave = draft.text.trim().length > 0
+  const previewText = sanitizeMarqueeText(draft.text)
+  const canSave = previewText.length > 0
   const selectedFont = FONT_OPTIONS.find((font) => font.id === draft.fontFamily)!
   const previewStyle = {
     '--preview-bg': draft.backgroundColor,
@@ -91,7 +97,7 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
     <main className="editor-shell">
       <div className="editor-content">
         <div className="editor-preview" style={previewStyle} aria-label="Предпросмотр ленты">
-          <span>{draft.text.trim() ? draft.text : 'ВАШ ТЕКСТ'}</span>
+          <span>{previewText || 'ВАШ ТЕКСТ'}</span>
         </div>
 
         <section className="setting-group text-setting">
@@ -99,10 +105,29 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
           <textarea
             id="marquee-text"
             value={draft.text}
-            onChange={(event) => update('text', event.target.value)}
+            onChange={(event) => update('text', sanitizeLiveInput(event.target.value))}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              }
+            }}
+            onPaste={(event) => {
+              event.preventDefault()
+              const target = event.currentTarget
+              const pastedText = sanitizeLiveInput(event.clipboardData.getData('text/plain'))
+              const before = draft.text.slice(0, target.selectionStart)
+              const after = draft.text.slice(target.selectionEnd)
+              const insertedPrefix = sanitizeLiveInput(`${before}${pastedText}`)
+              const nextText = sanitizeLiveInput(`${insertedPrefix}${after}`).slice(0, 240)
+              const cursor = Math.min(insertedPrefix.length, nextText.length)
+              update('text', nextText)
+              requestAnimationFrame(() => target.setSelectionRange(cursor, cursor))
+            }}
             placeholder="Введите сообщение"
             maxLength={240}
             rows={2}
+            enterKeyHint="done"
             autoComplete="off"
             spellCheck="false"
           />
@@ -178,7 +203,11 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
         ) : (
           <>
             <div className="editor-actions">
-              <button className="button button-primary save-button" onClick={() => onSave(draft)} disabled={!canSave}>
+              <button
+                className="button button-primary save-button"
+                onClick={() => onSave({ ...draft, text: previewText })}
+                disabled={!canSave}
+              >
                 Сохранить
                 <Icon name="arrow" />
               </button>
