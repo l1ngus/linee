@@ -522,6 +522,42 @@ input:focus-visible {
   margin-bottom: 6px;
 }
 
+.speed-setting legend {
+  margin-bottom: 8px;
+}
+
+.speed-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.speed-input {
+  width: 80px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #262626;
+  border-radius: 6px;
+  outline: none;
+  background: #0a0a0a;
+  color: #fafafa;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.speed-input:focus,
+.speed-input:focus-visible {
+  border-color: #525252;
+  outline: none;
+}
+
 .editor-footer {
   flex: 0 0 auto;
   padding-top: 8px;

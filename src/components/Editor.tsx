@@ -1,6 +1,13 @@
 import { useState, type CSSProperties } from 'react'
 import { DEFAULT_DRAFT, FONT_OPTIONS, type FontId, type PresetDraft } from '../types'
 import { sanitizeLiveInput, sanitizeMarqueeText } from '../utils/sanitizeText'
+import {
+  clampSpeed,
+  MAX_SPEED,
+  MIN_SPEED,
+  SLIDER_MAX_SPEED,
+  SLIDER_MIN_SPEED,
+} from '../utils/speed'
 import { Icon } from './Icon'
 
 type Props = {
@@ -72,11 +79,14 @@ function ColorField({
 }
 
 export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
+  const initialSpeed = clampSpeed(initialDraft.speed)
   const [draft, setDraft] = useState<PresetDraft>({
     ...DEFAULT_DRAFT,
     ...initialDraft,
+    speed: initialSpeed,
     text: sanitizeLiveInput(initialDraft.text),
   })
+  const [speedInput, setSpeedInput] = useState(String(initialSpeed))
   const [confirmDelete, setConfirmDelete] = useState(false)
   const previewText = sanitizeMarqueeText(draft.text)
   const canSave = previewText.length > 0
@@ -91,6 +101,36 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
 
   function update<K extends keyof PresetDraft>(key: K, value: PresetDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }))
+  }
+
+  function updateSpeed(speed: number) {
+    const nextSpeed = clampSpeed(speed)
+    setDraft((current) => ({ ...current, speed: nextSpeed }))
+    setSpeedInput(String(nextSpeed))
+  }
+
+  function handleSpeedInput(value: string) {
+    const digits = value.replace(/\D/g, '')
+    setSpeedInput(digits)
+
+    if (digits.length === 0) return
+
+    const parsedSpeed = Number(digits)
+    if (Number.isFinite(parsedSpeed) && parsedSpeed >= MIN_SPEED && parsedSpeed <= MAX_SPEED) {
+      setDraft((current) => ({ ...current, speed: parsedSpeed }))
+    }
+  }
+
+  function commitSpeedInput() {
+    if (speedInput.length === 0) {
+      setSpeedInput(String(draft.speed))
+      return
+    }
+
+    const parsedSpeed = Number(speedInput)
+    const nextSpeed = Number.isFinite(parsedSpeed) ? clampSpeed(parsedSpeed) : MAX_SPEED
+    setDraft((current) => ({ ...current, speed: nextSpeed }))
+    setSpeedInput(String(nextSpeed))
   }
 
   return (
@@ -178,14 +218,35 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
         </fieldset>
 
         <fieldset className="setting-group slider-setting speed-setting">
-          <legend><span>Скорость</span><output>{draft.speed}%</output></legend>
+          <legend>
+            <span>Скорость</span>
+            <span className="speed-value">
+              <input
+                className="speed-input"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                enterKeyHint="done"
+                value={speedInput}
+                onChange={(event) => handleSpeedInput(event.target.value)}
+                onBlur={commitSpeedInput}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') event.currentTarget.blur()
+                }}
+                aria-label="Скорость прокрутки в пикселях в секунду"
+                autoComplete="off"
+              />
+              <span>px/s</span>
+            </span>
+          </legend>
           <input
             type="range"
-            min="1"
-            max="100"
-            value={draft.speed}
-            onChange={(event) => update('speed', Number(event.target.value))}
+            min={SLIDER_MIN_SPEED}
+            max={SLIDER_MAX_SPEED}
+            value={Math.min(SLIDER_MAX_SPEED, Math.max(SLIDER_MIN_SPEED, draft.speed))}
+            onChange={(event) => updateSpeed(Number(event.target.value))}
             aria-label="Скорость прокрутки"
+            aria-valuetext={`${draft.speed} пикселей в секунду`}
           />
           <div className="range-ends"><span>Медленно</span><span>Быстро</span></div>
         </fieldset>

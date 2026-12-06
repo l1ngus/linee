@@ -1,5 +1,6 @@
 import { DEFAULT_DRAFT, FONT_OPTIONS, type MarqueePreset } from './types'
 import { sanitizeMarqueeText } from './utils/sanitizeText'
+import { clampSpeed } from './utils/speed'
 
 const STORAGE_KEY = 'linee_presets_v1'
 const HEX_COLOR = /^#[\da-f]{6}$/i
@@ -21,8 +22,7 @@ function isPreset(value: unknown): value is MarqueePreset {
     preset.fontSize >= 20 &&
     preset.fontSize <= 100 &&
     typeof preset.speed === 'number' &&
-    preset.speed >= 1 &&
-    preset.speed <= 100
+    Number.isFinite(preset.speed)
   )
 }
 
@@ -36,7 +36,11 @@ export function readPresets(): MarqueePreset[] {
 
     const presets = parsed
       .filter(isPreset)
-      .map((preset) => ({ ...preset, text: sanitizeMarqueeText(preset.text) }))
+      .map((preset) => ({
+        ...preset,
+        speed: clampSpeed(preset.speed),
+        text: sanitizeMarqueeText(preset.text),
+      }))
       .filter((preset) => preset.text.length > 0)
     writePresets(presets)
     return presets
@@ -49,6 +53,7 @@ export function writePresets(presets: MarqueePreset[]) {
   try {
     const sanitized = presets.map((preset) => ({
       ...preset,
+      speed: clampSpeed(preset.speed),
       text: sanitizeMarqueeText(preset.text),
     }))
     localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized))

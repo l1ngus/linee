@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { FONT_OPTIONS, type MarqueePreset } from '../types'
 import { sanitizeMarqueeText } from '../utils/sanitizeText'
+import { clampSpeed } from '../utils/speed'
 import { Icon } from './Icon'
 
 type Props = { preset: MarqueePreset; onExit: () => void }
@@ -82,15 +83,15 @@ export function Playback({ preset, onExit }: Props) {
     if (isPaused) return
     let frameId = 0
     let previousTime: number | null = null
-    const pixelsPerSecond = 24 + Math.pow(preset.speed / 100, 1.35) * 330
+    const pixelsPerSecond = clampSpeed(preset.speed)
 
     const frame = (time: number) => {
       if (!isPausedRef.current && previousTime !== null) {
-        const elapsed = Math.min(time - previousTime, 48) / 1000
-        positionRef.current -= pixelsPerSecond * elapsed
+        const dt = Math.min((time - previousTime) / 1000, 0.05)
+        positionRef.current -= pixelsPerSecond * dt
         const cycle = widthRef.current.cycle
-        if (cycle > 0) {
-          while (positionRef.current + cycle < 0) positionRef.current += cycle
+        if (cycle > 0 && positionRef.current < -cycle) {
+          positionRef.current = ((positionRef.current + cycle) % cycle + cycle) % cycle - cycle
         }
         if (trackRef.current) {
           trackRef.current.style.transform = `translate3d(${positionRef.current}px, -50%, 0)`

@@ -1,3 +1,5 @@
+import { DEFAULT_SPEED } from './utils/speed'
+
 export const FONT_OPTIONS = [
   { id: 'montserrat', label: 'Монсеррат', family: 'Montserrat', weight: 800 },
   { id: 'oswald', label: 'Освальд', family: 'Oswald', weight: 700 },
@@ -26,5 +28,5 @@ export const DEFAULT_DRAFT: PresetDraft = {
   textColor: '#C8FF48',
   fontFamily: 'montserrat',
   fontSize: 68,
-  speed: 42,
+  speed: DEFAULT_SPEED,
 }
