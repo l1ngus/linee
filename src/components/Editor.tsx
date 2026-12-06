@@ -206,14 +206,16 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
 
         <fieldset className="setting-group slider-setting">
           <legend><span>Размер текста</span><output>{draft.fontSize}%</output></legend>
-          <input
-            type="range"
-            min="20"
-            max="100"
-            value={draft.fontSize}
-            onChange={(event) => update('fontSize', Number(event.target.value))}
-            aria-label="Размер текста"
-          />
+          <div className="range-control">
+            <input
+              type="range"
+              min="20"
+              max="100"
+              value={draft.fontSize}
+              onChange={(event) => update('fontSize', Number(event.target.value))}
+              aria-label="Размер текста"
+            />
+          </div>
           <div className="range-ends"><span>Меньше</span><span>Больше</span></div>
         </fieldset>
 
@@ -239,15 +241,17 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
               <span>px/s</span>
             </span>
           </legend>
-          <input
-            type="range"
-            min={SLIDER_MIN_SPEED}
-            max={SLIDER_MAX_SPEED}
-            value={Math.min(SLIDER_MAX_SPEED, Math.max(SLIDER_MIN_SPEED, draft.speed))}
-            onChange={(event) => updateSpeed(Number(event.target.value))}
-            aria-label="Скорость прокрутки"
-            aria-valuetext={`${draft.speed} пикселей в секунду`}
-          />
+          <div className="range-control">
+            <input
+              type="range"
+              min={SLIDER_MIN_SPEED}
+              max={SLIDER_MAX_SPEED}
+              value={Math.min(SLIDER_MAX_SPEED, Math.max(SLIDER_MIN_SPEED, draft.speed))}
+              onChange={(event) => updateSpeed(Number(event.target.value))}
+              aria-label="Скорость прокрутки"
+              aria-valuetext={`${draft.speed} пикселей в секунду`}
+            />
+          </div>
           <div className="range-ends"><span>Медленно</span><span>Быстро</span></div>
         </fieldset>
       </div>

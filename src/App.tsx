@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Editor } from './components/Editor'
 import { MainMenu } from './components/MainMenu'
 import { Playback } from './components/Playback'
@@ -13,6 +13,58 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('menu')
   const [draft, setDraft] = useState<PresetDraft | null>(null)
   const [playing, setPlaying] = useState<MarqueePreset | null>(null)
+  const [keyboardViewportHeight, setKeyboardViewportHeight] = useState<number | null>(null)
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+
+    function isTextEntry(target: EventTarget | null): target is HTMLInputElement | HTMLTextAreaElement {
+      return target instanceof HTMLTextAreaElement || (
+        target instanceof HTMLInputElement && target.type !== 'range' && target.type !== 'color'
+      )
+    }
+
+    function resetWindowScroll() {
+      if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0)
+    }
+
+    function updateViewport() {
+      const focusedElement = document.activeElement
+      if (viewport && isTextEntry(focusedElement)) {
+        setKeyboardViewportHeight(Math.round(viewport.height))
+      } else {
+        setKeyboardViewportHeight(null)
+      }
+      resetWindowScroll()
+    }
+
+    function handleFocusOut(event: FocusEvent) {
+      if (!isTextEntry(event.target)) return
+      setKeyboardViewportHeight(null)
+      resetWindowScroll()
+    }
+
+    function handleScroll() {
+      resetWindowScroll()
+      updateViewport()
+    }
+
+    viewport?.addEventListener('resize', updateViewport)
+    viewport?.addEventListener('scroll', handleScroll)
+    window.addEventListener('resize', updateViewport)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    document.addEventListener('focusin', updateViewport)
+    document.addEventListener('focusout', handleFocusOut)
+
+    return () => {
+      viewport?.removeEventListener('resize', updateViewport)
+      viewport?.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', updateViewport)
+      window.removeEventListener('scroll', handleScroll)
+      document.removeEventListener('focusin', updateViewport)
+      document.removeEventListener('focusout', handleFocusOut)
+    }
+  }, [])
 
   function updatePresets(next: MarqueePreset[]) {
     writePresets(next)
@@ -62,20 +114,24 @@ export default function App() {
     setScreen('playback')
   }
 
-  if (screen === 'playback' && playing) {
-    return <Playback preset={playing} onExit={() => setScreen('menu')} />
-  }
+  const appShellStyle = keyboardViewportHeight === null
+    ? undefined
+    : ({ '--keyboard-viewport-height': `${keyboardViewportHeight}px` } as CSSProperties)
 
-  if (screen === 'editor' && draft) {
-    return (
-      <Editor
-        initialDraft={draft}
-        onSave={saveDraft}
-        onCancel={cancelEditor}
-        onDelete={deleteDraft}
-      />
-    )
-  }
-
-  return <MainMenu presets={presets} onCreate={createNew} onEdit={editPreset} onStart={startPlayback} />
+  return (
+    <div className={`app-shell${keyboardViewportHeight === null ? '' : ' is-keyboard-open'}`} style={appShellStyle}>
+      {screen === 'playback' && playing ? (
+        <Playback preset={playing} onExit={() => setScreen('menu')} />
+      ) : screen === 'editor' && draft ? (
+        <Editor
+          initialDraft={draft}
+          onSave={saveDraft}
+          onCancel={cancelEditor}
+          onDelete={deleteDraft}
+        />
+      ) : (
+        <MainMenu presets={presets} onCreate={createNew} onEdit={editPreset} onStart={startPlayback} />
+      )}
+    </div>
+  )
 }
