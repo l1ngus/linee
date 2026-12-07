@@ -41,7 +41,7 @@ export function readPresets(): MarqueePreset[] {
         speed: clampSpeed(preset.speed),
         text: sanitizeMarqueeText(preset.text),
       }))
-      .filter((preset) => preset.text.length > 0)
+      .filter((preset) => preset.text !== '')
     writePresets(presets)
     return presets
   } catch {

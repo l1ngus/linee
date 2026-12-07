@@ -75,6 +75,8 @@ export function Playback({ preset, onExit }: Props) {
 
     const measure = () => {
       const nextWidth = viewport.clientWidth
+      // These offsets are unscaled track-layout coordinates; the copy-to-copy distance
+      // includes the full max-content text width and the flex gap.
       const cycleWidth = second.offsetLeft - first.offsetLeft
       if (widthRef.current.initialized) {
         positionRef.current += nextWidth - widthRef.current.viewport

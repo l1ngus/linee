@@ -89,7 +89,7 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
   const [speedInput, setSpeedInput] = useState(String(initialSpeed))
   const [confirmDelete, setConfirmDelete] = useState(false)
   const previewText = sanitizeMarqueeText(draft.text)
-  const canSave = previewText.length > 0
+  const canSave = previewText !== ''
   const selectedFont = FONT_OPTIONS.find((font) => font.id === draft.fontFamily)!
   const previewStyle = {
     '--preview-bg': draft.backgroundColor,
@@ -159,14 +159,14 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
               const before = draft.text.slice(0, target.selectionStart)
               const after = draft.text.slice(target.selectionEnd)
               const insertedPrefix = sanitizeLiveInput(`${before}${pastedText}`)
-              const nextText = sanitizeLiveInput(`${insertedPrefix}${after}`).slice(0, 240)
+              const nextText = sanitizeLiveInput(`${insertedPrefix}${after}`)
               const cursor = Math.min(insertedPrefix.length, nextText.length)
               update('text', nextText)
               requestAnimationFrame(() => target.setSelectionRange(cursor, cursor))
             }}
             placeholder="Введите сообщение"
-            maxLength={240}
             rows={2}
+            wrap="soft"
             enterKeyHint="done"
             autoComplete="off"
             spellCheck="false"

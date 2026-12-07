@@ -187,11 +187,9 @@ input:focus-visible {
 }
 
 .preset-preview span {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  width: 100%;
-  text-overflow: ellipsis;
+  display: inline-block;
+  flex: 0 0 max-content;
+  width: max-content;
   white-space: nowrap;
 }
 
@@ -378,14 +376,10 @@ input:focus-visible {
 }
 
 .editor-preview span {
-  display: -webkit-box;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  width: 100%;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
+  display: inline-block;
+  flex: 0 0 max-content;
+  width: max-content;
+  white-space: nowrap;
 }
 
 .setting-group {
@@ -412,7 +406,10 @@ input:focus-visible {
   display: block;
   width: 100%;
   min-height: 68px;
+  max-height: 144px;
   resize: none;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: 13px 14px;
   border: 1px solid var(--input);
   border-radius: 10px;
@@ -724,7 +721,9 @@ input:focus-visible {
 
 .marquee-copy {
   display: inline-block;
+  width: max-content;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .play-controls {
