@@ -134,7 +134,7 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
   }
 
   return (
-    <main className="editor-shell">
+    <main className="editor-shell flex h-full w-full flex-col overflow-hidden">
       <div className="editor-content">
         <div className="editor-preview" style={previewStyle} aria-label="Предпросмотр ленты">
           <span>{previewText || 'ВАШ ТЕКСТ'}</span>

@@ -43,7 +43,6 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
-  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
   background-color: #000000;
@@ -56,6 +55,8 @@ body {
 }
 
 #root {
+  position: fixed;
+  inset: 0;
   display: flex;
   width: 100%;
   height: 100%;
@@ -84,13 +85,6 @@ body {
 .app-shell.is-keyboard-open {
   height: calc(100% - var(--keyboard-inset, 0px));
   flex: 0 0 calc(100% - var(--keyboard-inset, 0px));
-}
-
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  html,
-  body {
-    height: 100vh;
-  }
 }
 
 @layer base {
@@ -263,7 +257,7 @@ input:focus-visible {
 
 .menu-footer {
   flex: 0 0 auto;
-  padding: 10px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left));
+  padding: 10px max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left));
   background: var(--background);
 }
 
@@ -344,7 +338,7 @@ input:focus-visible {
 
 .editor-footer {
   flex: 0 0 auto;
-  padding: 12px 16px max(12px, env(safe-area-inset-bottom, 0px));
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   background: #000000;
 }
@@ -689,14 +683,10 @@ input:focus-visible {
 }
 
 .play-stage.is-portrait {
-  width: 100dvh;
-  height: 100dvw;
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .play-stage.is-landscape {
-  width: 100dvw;
-  height: 100dvh;
   transform: translate(-50%, -50%);
 }
 

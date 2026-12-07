@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { FONT_OPTIONS, type MarqueePreset } from '../types'
 import { sanitizeMarqueeText } from '../utils/sanitizeText'
 import { clampSpeed } from '../utils/speed'
@@ -13,10 +13,17 @@ type NavigatorWithWakeLock = Navigator & {
 
 export function Playback({ preset, onExit }: Props) {
   const marqueeText = sanitizeMarqueeText(preset.text)
-  const [isPortrait, setIsPortrait] = useState(() => window.innerHeight > window.innerWidth)
+  const [backdropSize, setBackdropSize] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }))
+  const isPortrait = backdropSize.height > backdropSize.width
+  const stageWidth = isPortrait ? backdropSize.height : backdropSize.width
+  const stageHeight = isPortrait ? backdropSize.width : backdropSize.height
   const [isPaused, setIsPaused] = useState(false)
   const [controlsVisible, setControlsVisible] = useState(true)
   const isPausedRef = useRef(false)
+  const backdropRef = useRef<HTMLElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const firstCopyRef = useRef<HTMLSpanElement>(null)
@@ -32,13 +39,30 @@ export function Playback({ preset, onExit }: Props) {
     '--play-font-weight': font.weight,
   } as CSSProperties
 
-  useEffect(() => {
-    const updateOrientation = () => setIsPortrait(window.innerHeight > window.innerWidth)
-    window.addEventListener('resize', updateOrientation)
-    window.addEventListener('orientationchange', updateOrientation)
+  useLayoutEffect(() => {
+    const backdrop = backdropRef.current
+    if (!backdrop) return
+
+    const measure = () => {
+      const width = backdrop.clientWidth
+      const height = backdrop.clientHeight
+      setBackdropSize((current) => (
+        current.width === width && current.height === height
+          ? current
+          : { width, height }
+      ))
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(backdrop)
+    window.addEventListener('resize', measure)
+    window.addEventListener('orientationchange', measure)
+
     return () => {
-      window.removeEventListener('resize', updateOrientation)
-      window.removeEventListener('orientationchange', updateOrientation)
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('orientationchange', measure)
     }
   }, [])
 
@@ -77,7 +101,7 @@ export function Playback({ preset, onExit }: Props) {
 
     const availableHeight = viewport.clientHeight
     viewport.style.setProperty('--marquee-font-size', `${availableHeight * (preset.fontSize / 100)}px`)
-  }, [isPortrait, preset.fontSize])
+  }, [isPortrait, preset.fontSize, backdropSize.width, backdropSize.height])
 
   useEffect(() => {
     if (isPaused) return
@@ -197,8 +221,12 @@ export function Playback({ preset, onExit }: Props) {
       style={playbackStyle}
       onClick={handleSurfaceClick}
       aria-label="Режим ленты"
+      ref={backdropRef}
     >
-      <div className={`play-stage${isPortrait ? ' is-portrait' : ' is-landscape'}`}>
+      <div
+        className={`play-stage${isPortrait ? ' is-portrait' : ' is-landscape'}`}
+        style={{ width: stageWidth, height: stageHeight }}
+      >
         <div className="marquee-viewport" ref={viewportRef}>
           <div className="marquee-track" ref={trackRef}>
             <span className="marquee-copy" ref={firstCopyRef}>{marqueeText}</span>

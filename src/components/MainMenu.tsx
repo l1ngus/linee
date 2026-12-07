@@ -12,7 +12,7 @@ type Props = {
 
 export function MainMenu({ presets, onCreate, onEdit, onStart }: Props) {
   return (
-    <main className="menu-shell">
+    <main className="menu-shell flex h-full w-full flex-col overflow-hidden">
       <div className="menu-list" aria-label="Сохранённые пресеты">
         {presets.length === 0 ? (
           <div className="empty-state">
