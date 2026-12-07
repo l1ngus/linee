@@ -256,10 +256,7 @@ export function Editor({ initialDraft, onSave, onCancel, onDelete }: Props) {
         </fieldset>
       </div>
 
-      <footer
-        className="w-full shrink-0 border-t border-[#242424] bg-[#000000] px-4 pt-3"
-        style={{ paddingBottom: 'max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px))' }}
-      >
+      <footer className="editor-footer">
         {confirmDelete ? (
           <div className="flex min-w-0 w-full items-center gap-2" role="group" aria-label="Подтверждение удаления">
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#e5e5e5]">

@@ -17,6 +17,10 @@ export default function App() {
 
   useEffect(() => {
     const viewport = window.visualViewport
+    const standalone = window.matchMedia('(display-mode: standalone)')
+    let fullStandaloneHeight = standalone.matches ? window.innerHeight : 0
+    let keyboardWasOpen = false
+    let restoreTimer: number | undefined
 
     function isTextEntry(target: EventTarget | null): target is HTMLInputElement | HTMLTextAreaElement {
       return target instanceof HTMLTextAreaElement || (
@@ -28,25 +32,64 @@ export default function App() {
       if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo(0, 0)
     }
 
-    function updateViewport() {
-      const focusedElement = document.activeElement
-      if (
+    function isKeyboardOpen() {
+      return (
         viewport != null
-        && isTextEntry(focusedElement)
+        && isTextEntry(document.activeElement)
         && viewport.height < window.innerHeight - 120
-      ) {
+      )
+    }
+
+    function forceRootReflow() {
+      if (!standalone.matches || window.innerHeight >= fullStandaloneHeight) return
+
+      const root = document.getElementById('root')
+      if (!root) return
+
+      const previousHeight = root.style.height
+      root.style.height = '99.99%'
+      void root.offsetHeight
+      root.style.height = previousHeight
+      void root.offsetHeight
+    }
+
+    function scheduleViewportRestore() {
+      if (restoreTimer !== undefined) window.clearTimeout(restoreTimer)
+      restoreTimer = window.setTimeout(() => {
+        if (isKeyboardOpen()) return
+        setKeyboardInset(null)
+        window.scrollTo(0, 0)
+        forceRootReflow()
+      }, 250)
+    }
+
+    function updateViewport() {
+      const keyboardOpen = isKeyboardOpen()
+
+      if (standalone.matches && !keyboardOpen) {
+        fullStandaloneHeight = Math.max(fullStandaloneHeight, window.innerHeight)
+      }
+
+      if (keyboardOpen && viewport != null) {
         const inset = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
         setKeyboardInset(inset)
       } else {
         setKeyboardInset(null)
       }
+
+      if (keyboardWasOpen && !keyboardOpen) {
+        window.scrollTo(0, 0)
+        scheduleViewportRestore()
+      }
+      keyboardWasOpen = keyboardOpen
       resetWindowScroll()
     }
 
     function handleFocusOut(event: FocusEvent) {
       if (!isTextEntry(event.target)) return
       setKeyboardInset(null)
-      resetWindowScroll()
+      window.scrollTo(0, 0)
+      scheduleViewportRestore()
       requestAnimationFrame(() => {
         setKeyboardInset(null)
         window.scrollTo(0, 0)
@@ -66,6 +109,7 @@ export default function App() {
     document.addEventListener('focusout', handleFocusOut)
 
     return () => {
+      if (restoreTimer !== undefined) window.clearTimeout(restoreTimer)
       viewport?.removeEventListener('resize', updateViewport)
       viewport?.removeEventListener('scroll', handleScroll)
       window.removeEventListener('resize', updateViewport)
