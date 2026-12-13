@@ -1,6 +1,0 @@
-{
-  "name": "Linee",
-  "description": "Минималистичная бегущая строка для смартфона с полной поддержкой офлайн-режима и iOS.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
